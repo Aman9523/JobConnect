@@ -94,6 +94,7 @@ const RecruiterDashboard = () => {
     }
   };
 
+
   const downloadResume = async (applicationId) => {
     try {
       const response = await api.get(
@@ -101,19 +102,32 @@ const RecruiterDashboard = () => {
         { responseType: "blob" }
       );
 
-      const fileURL = window.URL.createObjectURL(
-        new Blob([response.data])
-      );
+      const contentType = response.headers["content-type"] || "";
+
+      let extension = ".pdf";
+
+      if (contentType.includes("wordprocessingml")) {
+        extension = ".docx";
+      }
+
+      const blob = new Blob([response.data], {
+        type: contentType || "application/pdf"
+      });
+
+      const fileURL = window.URL.createObjectURL(blob);
 
       const link = document.createElement("a");
       link.href = fileURL;
-      link.download = `candidate-resume-${applicationId}`;
+      link.download = `candidate-resume-${applicationId}${extension}`;
+
       document.body.appendChild(link);
       link.click();
       link.remove();
 
       window.URL.revokeObjectURL(fileURL);
+
     } catch (error) {
+      console.error("Resume download error:", error);
       alert("Unable to download candidate resume.");
     }
   };
@@ -330,8 +344,8 @@ const RecruiterDashboard = () => {
                         <button
                           onClick={() => toggleJobStatus(job)}
                           className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${job.status === "Active"
-                              ? "bg-orange-50 text-orange-700 hover:bg-orange-100"
-                              : "bg-green-50 text-green-700 hover:bg-green-100"
+                            ? "bg-orange-50 text-orange-700 hover:bg-orange-100"
+                            : "bg-green-50 text-green-700 hover:bg-green-100"
                             }`}
                         >
                           {job.status === "Active" ? "Close Job" : "Reopen Job"}
