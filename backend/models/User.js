@@ -71,6 +71,16 @@ const userSchema = new mongoose.Schema(
       default: ""
     },
 
+    resumePublicId: {
+      type: String,
+      default: ""
+    },
+
+    resumeResourceType: {
+      type: String,
+      default: "raw"
+    },
+
   },
   {
     timestamps: true

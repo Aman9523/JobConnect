@@ -1,9 +1,7 @@
 
 const Job = require("../models/Job");
 const Application = require("../models/Application");
-const path=require("path");
-const fs=require("fs");
-const User=require("../models/User");
+const User = require("../models/User");
 
 // @desc    Get all jobs posted by logged-in recruiter
 // @route   GET /api/recruiter/jobs
@@ -235,28 +233,45 @@ const downloadCandidateResume = async (req, res) => {
       });
     }
 
-    const resumePath = path.join(
-      __dirname,
-      "../uploads/resumes",
-      candidate.resume
-    );
+    // Download the resume from Cloudinary
+    const cloudinaryResponse = await fetch(candidate.resume);
 
-    if (!fs.existsSync(resumePath)) {
+    if (!cloudinaryResponse.ok || !cloudinaryResponse.body) {
       return res.status(404).json({
         success: false,
-        message: "Resume file does not exist on the server."
+        message: "Resume file not found in cloud storage."
       });
     }
 
-    res.download(resumePath, candidate.resume);
+    const fileName = candidate.resume.split("/").pop();
+
+    res.setHeader(
+      "Content-Type",
+      cloudinaryResponse.headers.get("content-type") ||
+      "application/octet-stream"
+    );
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${fileName}"`
+    );
+
+    const { Readable } = require("stream");
+
+    Readable.fromWeb(cloudinaryResponse.body).pipe(res);
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to download candidate resume.",
-      error: error.message
-    });
+    console.error("Recruiter resume download error:", error);
+
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        message: "Failed to download candidate resume."
+      });
+    }
   }
 };
+
 module.exports = {
   getRecruiterJobs,
   getRecruiterApplicants,
