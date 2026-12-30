@@ -80,8 +80,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "raw"
     },
-
+    resumeDeliveryType: {
+      type: String,
+      enum: ["upload", "private", "authenticated"],
+      default: "upload"
+    },
   },
+
   {
     timestamps: true
   }

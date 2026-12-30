@@ -213,7 +213,7 @@ const downloadCandidateResume = async (req, res) => {
       });
     }
 
-    // Verify that this recruiter owns the job
+    // Verify recruiter owns the job
     if (
       !application.job ||
       application.job.recruiter.toString() !== req.user.id
@@ -226,15 +226,30 @@ const downloadCandidateResume = async (req, res) => {
 
     const candidate = await User.findById(application.candidate);
 
-    if (!candidate || !candidate.resume) {
+    if (!candidate || !candidate.resumePublicId) {
       return res.status(404).json({
         success: false,
         message: "Candidate resume not found."
       });
     }
 
-    // Download the resume from Cloudinary
-    const cloudinaryResponse = await fetch(candidate.resume);
+    const cloudinary = require("../config/cloudinary");
+    const { Readable } = require("stream");
+
+    const extension = candidate.resumePublicId.split(".").pop();
+
+    const downloadUrl = cloudinary.utils.private_download_url(
+      candidate.resumePublicId,
+      extension,
+      {
+        resource_type: "raw",
+        type: candidate.resumeDeliveryType || "upload",
+        expires_at: Math.floor(Date.now() / 1000) + 300,
+        attachment: true
+      }
+    );
+
+    const cloudinaryResponse = await fetch(downloadUrl);
 
     if (!cloudinaryResponse.ok || !cloudinaryResponse.body) {
       return res.status(404).json({
@@ -243,7 +258,7 @@ const downloadCandidateResume = async (req, res) => {
       });
     }
 
-    const fileName = candidate.resume.split("/").pop();
+    const fileName = candidate.resumePublicId.split("/").pop();
 
     res.setHeader(
       "Content-Type",
@@ -256,9 +271,7 @@ const downloadCandidateResume = async (req, res) => {
       `attachment; filename="${fileName}"`
     );
 
-    const { Readable } = require("stream");
-
-    Readable.fromWeb(cloudinaryResponse.body).pipe(res);
+   Readable.fromWeb(cloudinaryResponse.body).pipe(res);
 
   } catch (error) {
     console.error("Recruiter resume download error:", error);

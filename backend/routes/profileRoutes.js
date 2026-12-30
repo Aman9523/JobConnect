@@ -30,18 +30,31 @@ router.post("/resume", upload.single("resume"), uploadResume);
 router.get("/resume", async (req, res) => {
   try {
     const User = require("../models/User");
+    const cloudinary = require("../config/cloudinary");
 
     const user = await User.findById(req.user.id);
 
-    if (!user || !user.resume) {
+    if (!user || !user.resumePublicId) {
       return res.status(404).json({
         success: false,
         message: "Resume not found."
       });
     }
 
-    // Download the resume from Cloudinary
-    const cloudinaryResponse = await fetch(user.resume);
+    const extension = user.resumePublicId.split(".").pop();
+
+    const downloadUrl = cloudinary.utils.private_download_url(
+      user.resumePublicId,
+      extension,
+      {
+        resource_type: "raw",
+        type: user.resumeDeliveryType || "upload",
+        expires_at: Math.floor(Date.now() / 1000) + 300,
+        attachment: true
+      }
+    );
+
+    const cloudinaryResponse = await fetch(downloadUrl);
 
     if (!cloudinaryResponse.ok || !cloudinaryResponse.body) {
       return res.status(404).json({
@@ -50,12 +63,12 @@ router.get("/resume", async (req, res) => {
       });
     }
 
-    const fileName = user.resume.split("/").pop();
+    const fileName = user.resumePublicId.split("/").pop();
 
     res.setHeader(
       "Content-Type",
       cloudinaryResponse.headers.get("content-type") ||
-        "application/octet-stream"
+      "application/octet-stream"
     );
 
     res.setHeader(
@@ -66,7 +79,7 @@ router.get("/resume", async (req, res) => {
     Readable.fromWeb(cloudinaryResponse.body).pipe(res);
 
   } catch (error) {
-    console.error("Resume download error:", error);
+    console.error("Candidate resume download error:", error);
 
     if (!res.headersSent) {
       res.status(500).json({
@@ -76,5 +89,6 @@ router.get("/resume", async (req, res) => {
     }
   }
 });
+
 
 module.exports = router;
