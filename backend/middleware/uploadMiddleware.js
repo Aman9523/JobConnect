@@ -1,11 +1,19 @@
 
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
 
-// Store uploaded resumes in uploads/resumes
+// Create the resume upload directory if it doesn't exist
+const uploadDir = path.join(__dirname, "../uploads/resumes");
+
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Configure storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, "../uploads/resumes"));
+    cb(null, uploadDir);
   },
 
   filename: (req, file, cb) => {
@@ -43,7 +51,7 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024 // Maximum 5 MB
+    fileSize: 5 * 1024 * 1024
   }
 });
 
