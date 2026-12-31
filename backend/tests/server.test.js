@@ -71,17 +71,45 @@ describe("JobConnect API", () => {
     });
 
     test("Login should reject missing credentials", async () => {
-    const response = await request(app)
-        .post("/api/auth/login")
-        .send({
-            email: "testuser@example.com"
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({
+                email: "testuser@example.com"
+            });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.message).toBe(
+            "Email and password are required."
+        );
+    });
+
+    test("Login should succeed with valid credentials", async () => {
+        const mockUser = {
+            _id: "507f1f77bcf86cd799439011",
+            name: "Test User",
+            email: "testuser@example.com",
+            role: "candidate",
+            comparePassword: jest.fn().mockResolvedValue(true)
+        };
+
+        User.findOne.mockReturnValue({
+            select: jest.fn().mockResolvedValue(mockUser)
         });
 
-    expect(response.statusCode).toBe(400);
-    expect(response.body.success).toBe(false);
-    expect(response.body.message).toBe(
-        "Email and password are required."
-    );
-});
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({
+                email: "testuser@example.com",
+                password: "TestPassword123"
+            });
+
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(response.body.message).toBe("Login successful!");
+        expect(response.body.token).toBeDefined();
+        expect(response.body.user.email).toBe("testuser@example.com");
+    });
+
 
 });
