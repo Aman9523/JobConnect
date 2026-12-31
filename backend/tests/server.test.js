@@ -41,4 +41,47 @@ describe("JobConnect API", () => {
         expect(response.body.message).toBe("Invalid email or password.");
     });
 
+    test("Registration should reject missing required fields", async () => {
+        const response = await request(app)
+            .post("/api/auth/register")
+            .send({
+                email: "newuser@test.com"
+            });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.message).toBe(
+            "Name, email and password are required."
+        );
+    });
+
+    test("Registration should reject an invalid role", async () => {
+        const response = await request(app)
+            .post("/api/auth/register")
+            .send({
+                name: "Test User",
+                email: "testuser@example.com",
+                password: "TestPassword123",
+                role: "admin"
+            });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.message).toBe("Invalid registration role.");
+    });
+
+    test("Login should reject missing credentials", async () => {
+    const response = await request(app)
+        .post("/api/auth/login")
+        .send({
+            email: "testuser@example.com"
+        });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.success).toBe(false);
+    expect(response.body.message).toBe(
+        "Email and password are required."
+    );
+});
+
 });
