@@ -1,5 +1,6 @@
 jest.mock("../models/User", () => ({
-    findOne: jest.fn()
+    findOne: jest.fn(),
+    create: jest.fn()
 }));
 
 const request = require("supertest");
@@ -111,5 +112,31 @@ describe("JobConnect API", () => {
         expect(response.body.user.email).toBe("testuser@example.com");
     });
 
+    test("Registration should succeed with valid details", async () => {
+        const mockUser = {
+            _id: "507f1f77bcf86cd799439012",
+            name: "New Test User",
+            email: "newuser@test.com",
+            role: "candidate"
+        };
+
+        User.findOne.mockResolvedValue(null);
+        User.create.mockResolvedValue(mockUser);
+
+        const response = await request(app)
+            .post("/api/auth/register")
+            .send({
+                name: "New Test User",
+                email: "newuser@test.com",
+                password: "TestPassword123",
+                role: "candidate"
+            });
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body.success).toBe(true);
+        expect(response.body.message).toBe("Registration successful!");
+        expect(response.body.token).toBeDefined();
+        expect(response.body.user.email).toBe("newuser@test.com");
+    });
 
 });
