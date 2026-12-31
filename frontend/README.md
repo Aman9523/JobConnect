@@ -1,16 +1,68 @@
-# React + Vite
+# JobConnect – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend application for **JobConnect**, a MERN-stack job portal connecting candidates with recruiters.
 
-Currently, two official plugins are available:
+## Live Application
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+https://jobconnect-opal.vercel.app/
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React.js
+- Vite
+- React Router DOM
+- Tailwind CSS
+- Axios
+- Lucide React
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- User registration and login
+- Role-based navigation
+- Browse and search jobs
+- View job details and apply
+- Candidate profile management
+- Resume upload and download
+- Candidate application tracking
+- Recruiter dashboard
+- Job creation and management
+- Applicant management
+- Admin dashboard
+
+## Local Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Aman9523/JobConnect.git
+   ```
+
+2. Navigate to the frontend:
+
+   ```bash
+   cd JobConnect/frontend
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Configure the backend API URL in your frontend environment configuration.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+## Backend
+
+The frontend communicates with the JobConnect Express API:
+
+https://jobconnect-backend-otzm.onrender.com/
+
+## Developer
+
+Built as a full-stack MERN project to demonstrate frontend development, REST API integration, authentication, and role-based application workflows.
