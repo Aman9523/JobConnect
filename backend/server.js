@@ -58,7 +58,10 @@ app.get("/api/auth/profile", protect, (req, res) => {
   });
 });
 
-// Start server
+// Export Express app for testing
+module.exports = app;
+
+// Start server only when this file is run directly
 const startServer = async () => {
   try {
     await connectDB();
@@ -75,4 +78,6 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
